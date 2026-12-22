@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scatto perizia</title>
+<meta name="theme-color" content="#0b0b0b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Perizia">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#0b0b0b;--mute:#5c5c5c;--line:#e2e2e2;--mint:#b8f5d0;--card:#f4f4f4;--red:#c4320f;--ok:#1f7a4a;--warn:#9a5800}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+h1,h2,h3{line-height:1.08;margin:0;letter-spacing:-.01em}
+main{max-width:560px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+button,.btn{font:600 16px/1.1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:48px;padding:0 18px;border-radius:12px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;-webkit-user-select:none;user-select:none;text-align:center}
+button.pri,.btn.pri{background:var(--ink);color:#fff}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid #3bb273;outline-offset:2px}
+input,select,textarea{font:16px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;width:100%;min-height:48px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+label.f{display:block;font-weight:600;font-size:14px;margin:16px 0 6px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 0}
+.note{font-size:13px;color:var(--mute)}
+.err{font-size:14px;color:var(--red);font-weight:600}
+.danno{width:100%;margin-top:12px;min-height:56px;border:2px solid var(--red);color:var(--red);font-weight:700;font-size:17px}
+button.link{border:0;min-height:40px;padding:0 4px;font-weight:600;text-decoration:underline}
+[hidden]{display:none!important}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+header .in{max-width:560px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+header h1{font-size:18px}
+.pillnet{font-size:13px;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--card);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62%}
+.pillnet.ok{color:var(--ok)}.pillnet.wait{color:var(--warn)}.pillnet.bad{color:var(--red)}
+#warn{background:var(--red);color:#fff;font-size:14px;font-weight:600;padding:8px 16px;text-align:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header id="hd"><div class="in"><h1 id="hdr">Scatto perizia</h1><span id="net" class="pillnet">…</span></div></header>
+<div id="warn" hidden></div>
+<main>
+
+<style>
+#home h2{font-size:36px;margin:22px 0 6px}
+#who{margin:4px 0 0;font-size:14px;color:var(--mute)}
+#settings{background:var(--card);border-radius:16px;padding:4px 14px 14px;margin-top:12px}
+#settings .row{margin-top:14px}
+#targa{text-transform:uppercase;font-size:24px;font-weight:700;letter-spacing:.05em}
+#sPerito{text-transform:uppercase;font-weight:600}
+#pathPrev{background:var(--card);border-radius:10px;padding:8px 10px;margin-top:10px;overflow-wrap:anywhere}
+#start{margin-top:18px;width:100%;min-height:60px;font-size:18px}
+#home h3{font-size:22px;margin:30px 0 10px}
+.pr{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;padding:12px 14px;min-height:0;margin-bottom:8px;border:1.5px solid var(--line);font-weight:500}
+.pr b{font-size:18px;display:block;letter-spacing:.03em}
+.pr small{color:var(--mute);font-size:13px;display:block;font-weight:500}
+.pill{font-size:12px;font-weight:700;padding:5px 9px;border-radius:999px;background:var(--card);white-space:nowrap;flex:none}
+.pill.ok{color:var(--ok)}.pill.wait{color:var(--warn)}.pill.open{color:var(--ink)}
+#install{margin-top:26px;border:1.5px dashed var(--line);border-radius:14px;padding:12px 14px;font-size:14px}
+#install b{display:block;margin-bottom:2px}
+</style>
+<section id="home">
+  <h2>Nuova pratica</h2>
+  <p id="who"></p>
+  <div id="settings" hidden>
+    <label class="f" for="sPerito">Il tuo nome (come nelle cartelle)</label>
+    <input id="sPerito" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Es. WILLIAM">
+    <label class="f" for="sCodice">Codice ufficio</label>
+    <input id="sCodice" type="password" inputmode="numeric" autocomplete="off" placeholder="Te lo dà l'ufficio">
+    <div class="row"><button id="sSave" class="pri">Salva</button></div>
+    <p class="err" id="sErr"></p>
+  </div>
+  <label class="f" for="targa">Targa</label>
+  <input id="targa" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AB123CD">
+  <label class="f" for="prof">Elenco foto (società)</label>
+  <div class="row"><select id="prof"></select><button id="edit" style="flex:0 0 auto">Modifica</button></div>
+  <p class="note" id="pathPrev"></p>
+  <button id="start" class="pri">Inizia a scattare</button>
+  <p class="err" id="err"></p>
+  <h3>Pratiche</h3>
+  <div id="plist"></div>
+  <div id="install" hidden><b>Mettila sulla schermata Home</b><span id="instTxt"></span></div>
+</section>
+
+<style>
+#review h2{font-size:34px;margin:22px 0 6px}
+#review h3{font-size:22px;margin:26px 0 10px}
+#sum{color:var(--mute);margin:0 0 6px}
+#rStato{margin:0 0 14px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
+.grid button{display:block;min-height:0;padding:0;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;text-align:left;font-weight:500;background:var(--card)}
+.grid .im{aspect-ratio:4/3;display:grid;place-items:center;font-size:12px;color:var(--mute);text-align:center;padding:4px}
+.grid .im.ok{color:var(--ok);font-weight:700}
+.grid img{width:100%;height:100%;object-fit:cover;display:block}
+.grid .cap{font-size:12px;line-height:1.25;padding:6px 7px;display:block;color:var(--ink)}
+.grid .miss{border-color:#ff5a36}.grid .miss .im{color:#ff5a36;font-weight:600}
+.dRow{display:block;width:100%;text-align:left;padding:10px 12px;min-height:0;margin-bottom:8px;border-color:var(--red);font-weight:500}
+.dRow b{color:var(--red);font-size:17px}
+.dRow .dMeta{display:block;font-size:13px;color:var(--mute);margin:2px 0 6px;overflow-wrap:anywhere}
+.dRow .th{display:flex;gap:6px;flex-wrap:wrap}
+.dRow img,.dRow .ok{width:56px;height:56px;object-fit:cover;border-radius:8px;display:grid;place-items:center;background:var(--card);color:var(--ok);font-weight:700;font-size:12px}
+#review .acts{display:grid;gap:10px;margin-top:24px}
+#closeBtn,#toCam{min-height:60px;font-size:18px}
+</style>
+<section id="review" hidden>
+  <h2>Riepilogo</h2>
+  <p id="sum"></p>
+  <p id="rStato"></p>
+  <div class="grid" id="grid"></div>
+  <h3>Danni</h3>
+  <div id="dList"></div>
+  <button id="addDanno" class="danno" style="margin-top:4px">+ Aggiungi danno</button>
+  <div class="acts">
+    <button id="toCam">Torna alla fotocamera</button>
+    <button id="closeBtn" class="pri">Chiudi pratica</button>
+    <p class="note" id="closeMsg"></p>
+    <div class="row"><button id="homeBtn">Pratiche</button></div>
+  </div>
+</section>
+
+<style>
+#dview{border-top:6px solid var(--red);margin:0 -16px;padding:0 16px}
+#dview h2{font-size:38px;color:var(--red);margin:18px 0 4px}
+.dGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;margin:12px 0}
+.dGrid img,.dGrid .ok{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:grid;place-items:center;background:var(--card);font-size:13px;color:var(--ok);font-weight:700}
+#dview .row{margin-top:12px}
+</style>
+<section id="dview" hidden>
+  <h2 id="dvTitle">Danno 1</h2>
+  <p class="note" id="dvCount"></p>
+  <div class="dGrid" id="dvGrid"></div>
+  <button id="dvAdd" class="danno">Scatta altre foto di questo danno</button>
+  <label class="f" for="dvDesc">Descrizione (facoltativa)</label>
+  <input id="dvDesc" autocomplete="off" placeholder="Es. graffio porta posteriore destra">
+  <div class="row"><button id="dvOk" class="pri">Fatto</button></div>
+  <div class="row"><button id="dvDel">Elimina questo danno</button></div>
+</section>
+
+<style>
+#editor h2{font-size:32px;margin:24px 0 6px}
+#elist{min-height:320px;line-height:1.6}
+#editor .row{margin-top:14px}
+</style>
+<section id="editor" hidden>
+  <h2>Elenco foto</h2>
+  <p class="note">Una inquadratura per riga, nell'ordine in cui le vuoi scattare. La sagoma si adatta da sola se la riga contiene parole come “3/4 anteriore destro”, “laterale sinistro”, “cerchio posteriore dx”, “misurazione battistrada”, “interni”, “contachilometri”, “telaio”, “bagagliaio”.</p>
+  <label class="f" for="pname">Nome elenco (es. nome della società)</label>
+  <input id="pname" autocomplete="off">
+  <label class="f" for="elist">Inquadrature</label>
+  <textarea id="elist" spellcheck="false"></textarea>
+  <div class="row"><button id="pSave" class="pri">Salva</button><button id="pCancel">Annulla</button></div>
+  <div class="row"><button id="pDel">Elimina elenco</button><button id="pReset">Ripristina predefinito</button></div>
+  <p class="note">Salvando con un nome nuovo crei un nuovo elenco. Gli elenchi restano su questo telefono.</p>
+</section>
+
+</main>
+
+<style>
+#cam{position:fixed;inset:0;background:#000;color:#fff;display:grid;grid-template-rows:auto minmax(0,1fr) auto;z-index:10;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#camTop{display:flex;align-items:center;gap:10px;padding:8px 12px}
+#camTop .t{flex:1}
+#camTop b{display:block;font-size:21px;line-height:1.1}
+#camTop small{color:#bbb;font-size:13px}
+#camTop button{color:#fff;border-color:#fff6;min-height:42px;padding:0 12px}
+#cNet{font-size:12px;font-weight:700;padding:4px 8px;border-radius:999px;background:#ffffff1f;white-space:nowrap}
+#cNet.ok{color:#7be3a8}#cNet.wait{color:#ffd27a}#cNet.bad{color:#ff8a70}
+#vf{position:relative;display:grid;place-items:center;overflow:hidden}
+#frame{position:relative;width:100%;height:100%}
+#frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#ov{position:absolute;pointer-events:none}
+#ov .s1{fill:none;stroke:#000;stroke-opacity:.45;stroke-width:6;stroke-linejoin:round}
+#ov .s2{fill:none;stroke:#fff;stroke-width:3;stroke-dasharray:10 7;stroke-linejoin:round;stroke-linecap:round}
+#mini{position:absolute;top:10px;right:10px;width:70px;background:#ffffffe6;border-radius:10px;padding:4px;pointer-events:none}
+#mini svg{display:block;width:100%;height:auto}
+#tip{position:absolute;left:10px;right:92px;top:10px;font-size:14px;line-height:1.3;text-shadow:0 1px 3px #000;pointer-events:none}
+#rot,#toast{position:absolute;left:50%;transform:translateX(-50%);background:#000c;border-radius:12px;padding:10px 14px;font-weight:600;text-align:center;pointer-events:none;max-width:86%}
+#rot{top:45%}
+#toast{bottom:12px;background:#c4320fe6}
+#badge{position:absolute;left:10px;bottom:10px;background:#ff5a36;color:#fff;font-size:13px;font-weight:600;border-radius:8px;padding:4px 8px;pointer-events:none}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
+#camErr{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px}
+#camErr .btn{margin-top:14px;background:#b8f5d0;color:#0b0b0b;border-color:#b8f5d0}
+#camBot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"th dn to" "pv sh sk";gap:10px 8px;align-items:center;justify-items:center;padding:8px 12px 14px}
+#camBot button{color:#fff;border-color:#fff6;min-width:84px}
+#cPrev{grid-area:pv}#cSkip{grid-area:sk}#cDanno{grid-area:dn}#torch{grid-area:to}#thumbBox{grid-area:th}#shut{grid-area:sh}
+#cDanno{border:2px solid #ff6a4a!important;color:#ff8a70!important;font-weight:800;min-height:44px;padding:0 16px}
+#shut{width:78px;height:78px;min-width:78px!important;border-radius:50%;border:5px solid #fff!important;background:transparent;padding:0;position:relative}
+#shut::after{content:"";position:absolute;inset:5px;border-radius:50%;background:#fff}
+#shut:active::after{background:#ccc}
+#shut:disabled{opacity:.5}
+#thumb{width:58px;height:44px;border-radius:6px;object-fit:cover;border:2px solid #fff;background:#222;display:block}
+#torch{min-height:38px!important;min-width:64px!important;font-size:13px;padding:0 10px}
+#torch.on{background:#ffd54a;color:#000;border-color:#ffd54a}
+#cam.dmode #frame{outline:5px solid #ff5a36;outline-offset:-5px}
+#cam.dmode #camTop b{color:#ff8a70}
+#cam.dmode #cDanno{background:#c4320f;color:#fff!important;border-color:#c4320f!important}
+#cam.dmode #shut{border-color:#ff8a70!important}
+@media (orientation:landscape){
+  #cam{grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr) auto}
+  #camTop{grid-column:1/3;padding:4px 12px}
+  #camTop b{font-size:17px}
+  #vf{grid-row:2;grid-column:1}
+  #camBot{grid-row:2;grid-column:2;grid-template-columns:auto;grid-template-areas:"th" "dn" "sh" "sk" "pv" "to";gap:8px;padding:6px 12px;align-content:center}
+}
+</style>
+<section id="cam" hidden>
+  <div id="camTop"><div class="t"><b id="cLbl"></b><small id="cStep"></small></div><span id="cNet"></span><button id="cDone">Riepilogo</button></div>
+  <div id="vf">
+    <div id="frame">
+      <video id="video" playsinline autoplay muted></video>
+      <svg id="ov" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet"></svg>
+      <div id="tip"></div>
+      <div id="mini"></div>
+      <div id="badge" hidden>Già scattata: scatta per sostituirla</div>
+      <div id="rot" hidden>Gira il telefono in orizzontale</div>
+      <div id="toast" hidden></div>
+      <div id="flash"></div>
+    </div>
+    <div id="camErr" hidden><div><p id="camErrTxt"></p><label class="btn">Usa la fotocamera del telefono<input type="file" id="fileCam" accept="image/*" capture="environment" hidden></label></div></div>
+  </div>
+  <div id="camBot">
+    <span id="thumbBox"><img id="thumb" alt=""></span>
+    <button id="cDanno">DANNO</button>
+    <button id="torch" hidden>Luce</button>
+    <button id="cPrev">Indietro</button>
+    <button id="shut" aria-label="Scatta"></button>
+    <button id="cSkip">Salta</button>
+  </div>
+</section>
+
+<script>
+{
+/* ================= impostazioni ================= */
+const RECEIVER='https://script.google.com/macros/s/AKfycbywJwxV9OYnxJwr5ZvMBCMzVt4W8F6C1-PaMTNY8wq8cB7fof_AhPKI0q5MnV35Ju8/exec';
+const DEF=["3/4 posteriore destro","Laterale destro","3/4 anteriore destro","Anteriore","3/4 anteriore sinistro","Laterale sinistro","3/4 posteriore sinistro","Posteriore","Tetto",
+"Cerchio e gomma posteriore destro","Misurazione battistrada posteriore destro","Cerchio e gomma anteriore destro","Misurazione battistrada anteriore destro","Cerchio e gomma anteriore sinistro","Misurazione battistrada anteriore sinistro","Cerchio e gomma posteriore sinistro","Misurazione battistrada posteriore sinistro",
+"Contachilometri (quadro acceso)","Numero di telaio","Interni anteriore sinistro","Interni posteriore sinistro","Bagagliaio","Ruota di scorta o kit","Interni posteriore destro","Interni anteriore destro","Libretto","Chiavi"];
+const MESI=['GENNAIO','FEBBRAIO','MARZO','APRILE','MAGGIO','GIUGNO','LUGLIO','AGOSTO','SETTEMBRE','OTTOBRE','NOVEMBRE','DICEMBRE'];
+const $=i=>document.getElementById(i);
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const pad=(n,l=2)=>String(n).padStart(l,'0');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const nowHM=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+const cleanPlate=s=>s.toUpperCase().replace(/[^A-Z0-9]/g,'');
+const cleanName=s=>s.toUpperCase().replace(/[\\/:*?"<>|.]/g,'').replace(/\s+/g,' ').trim();
+const slug=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/3\/4/g,'34').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const extOf=b=>{const t=((b&&b.type)||'').split('/')[1]||'';return(!t||t==='jpeg')?'jpg':t.replace('+xml','')};
+function folderOf(perito,targa,date){const[y,m,d]=date.split('-');return['FOTO GENERALI','FOTO GENERALI '+perito+' '+y,MESI[+m-1],d+'.'+m+'.'+y.slice(2),targa]}
+const perito=()=>cleanName(ls.get('perizia.perito')||'');
+const pin=()=>ls.get('perizia.codice')||'';
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+
+/* ================= archivio sul telefono ================= */
+let dbp=null;
+function idb(){if(!dbp)dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('perizia-v2',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});return dbp}
+async function put(k,v){try{const d=await idb();await new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)});return true}catch(e){warn('Memoria del telefono piena o non disponibile: non chiudere l\u2019app finché le foto non sono inviate.');return false}}
+async function get(k){try{const d=await idb();return await new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}catch(e){return undefined}}
+async function del(k){try{const d=await idb();await new Promise(res=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').delete(k);t.oncomplete=res;t.onerror=res})}catch(e){}}
+function warn(t){$('warn').textContent=t;$('warn').hidden=false}
+
+/* ================= pratiche ================= */
+const P={};let order=[];let cur=null;
+const mem={},murl={};
+const saveP=p=>put('m_'+p.pid,p);
+const saveOrder=()=>put('order',order);
+function allIds(p){const a=Object.keys(p.ph).sort((x,y)=>x-y).map(i=>p.ph[i]);for(const d of p.danni)a.push(...d.ids);return a}
+const sentCount=p=>allIds(p).filter(id=>p.sent[id]).length;
+function urlOf(id){if(!murl[id]&&mem[id])murl[id]=URL.createObjectURL(mem[id]);return murl[id]||''}
+function dropMem(id){if(murl[id])URL.revokeObjectURL(murl[id]);delete murl[id];delete mem[id]}
+function nameOf(p,id,ext){
+  const n=Math.max(2,String(p.list.length).length);
+  for(const i in p.ph)if(p.ph[i]===id)return `${p.targa}_${pad(+i+1,n)}_${slug(p.list[i])}.${ext}`;
+  for(const d of p.danni){const k=d.ids.indexOf(id);if(k>=0)return `${p.targa}_DANNO${pad(d.n)}_${k+1}.${ext}`}
+  return `${p.targa}_${id}.${ext}`;
+}
+function stato(p){
+  const tot=allIds(p).length,s=sentCount(p);
+  if(!p.closed)return{t:`Aperta · ${s}/${tot} inviate`,c:'open'};
+  if(s<tot)return{t:`Invio ${s}/${tot}`,c:'wait'};
+  if(!p.riep)return{t:'Invio riepilogo…',c:'wait'};
+  return{t:'✓ Arrivata su Drive',c:'ok'};
+}
+function riepilogo(p){
+  const n=Math.max(2,String(p.list.length).length);
+  const L=[`Targa: ${p.targa}`,`Perito: ${p.perito}`,`Elenco: ${p.prof}`,`Data: ${p.date.split('-').reverse().join('/')} ore ${p.time}`,'','FOTO'];
+  p.list.forEach((l,i)=>{const id=p.ph[i];L.push(`${pad(i+1,n)}  ${l}  ->  `+(id?(p.sent[id]&&p.sent[id]!=='(persa)'?p.sent[id]:'FOTO PERSA'):(p.skip.includes(i)?'SALTATA':'MANCANTE')))});
+  L.push('','DANNI');let k=0;
+  for(const d of p.danni){if(!d.ids.length)continue;k++;L.push(`DANNO ${pad(d.n)}  ${d.ids.length} foto${d.desc?'  -  '+d.desc:''}`)}
+  if(!k)L.push('Nessun danno segnalato');
+  return L.join('\r\n');
+}
+
+/* ================= invio automatico al ricevitore Google ================= */
+let upBusy=false,upTimer=0,backoff=0,lastErr='';
+async function call(fn,data){
+  const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),90000);
+  try{
+    const r=await fetch(RECEIVER,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({fn},data)),redirect:'follow',signal:ctl.signal});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const j=await r.json();
+    if(!j||!j.ok)throw new Error((j&&j.error)||'Risposta non valida');
+    return j;
+  }finally{clearTimeout(to)}
+}
+function toB64(b){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=()=>rej(r.error);r.readAsDataURL(b)})}
+function pending(){
+  const out=[];
+  for(const pid of order){const p=P[pid];if(!p)continue;
+    for(const id of allIds(p))if(!p.sent[id])out.push([p,id]);
+    if(p.closed&&!p.riep&&allIds(p).every(id=>p.sent[id]))out.push([p,'#riep']);
+  }
+  return out;
+}
+function pendingPhotos(){let n=0;for(const pid of order){const p=P[pid];if(p)for(const id of allIds(p))if(!p.sent[id])n++}return n}
+function netState(){
+  const n=pendingPhotos(),left=pending().length;
+  if(lastErr==='pin')return{t:'Codice ufficio errato',c:'bad'};
+  if(!left)return{t:'✓ Tutto inviato',c:'ok'};
+  if(!navigator.onLine)return{t:`Senza rete · ${n} in attesa`,c:'wait'};
+  if(lastErr)return{t:`Problema rete · riprovo (${n})`,c:'bad'};
+  return{t:n?`Invio… ${n} foto`:'Invio riepilogo…',c:'wait'};
+}
+function setNet(){const s=netState();$('net').textContent=s.t;$('net').className='pillnet '+s.c;$('cNet').textContent=s.c==='ok'?'✓ inviato':s.t;$('cNet').className=s.c}
+async function pump(){
+  if(upBusy)return;upBusy=true;
+  try{
+    for(;;){
+      if(lastErr==='pin'||!navigator.onLine||!pin())break;
+      const list=pending();if(!list.length)break;
+      const[p,id]=list[0];
+      try{
+        if(id==='#riep'){
+          await call('salvaRiepilogo',{pin:pin(),perito:p.perito,targa:p.targa,data:p.date,testo:riepilogo(p)});
+          p.riep=true;await saveP(p);
+        }else{
+          const b=mem[id]||await get('b_'+id);
+          if(!b){p.sent[id]='(persa)';await saveP(p);continue}
+          const r=await call('salvaFoto',{pin:pin(),perito:p.perito,targa:p.targa,data:p.date,nome:nameOf(p,id,extOf(b)),uid:id,mime:b.type||'image/jpeg',b64:await toB64(b)});
+          p.sent[id]=r.nome||nameOf(p,id,extOf(b));await saveP(p);await del('b_'+id);
+          if(!cur||cur.pid!==p.pid)dropMem(id);
+        }
+        backoff=0;lastErr='';
+      }catch(e){
+        const msg=String((e&&e.message)||e);
+        if(/PIN errato/i.test(msg)){lastErr='pin';break}
+        lastErr=msg||'errore';backoff=Math.min(backoff?backoff*2:5,120);
+        clearTimeout(upTimer);upTimer=setTimeout(pump,backoff*1000);break;
+      }finally{setNet();refresh()}
+    }
+  }finally{upBusy=false;setNet();refresh()}
+}
+addEventListener('online',()=>{if(lastErr!=='pin')lastErr='';pump()});
+addEventListener('offline',setNet);
+setInterval(pump,30000);
+function refresh(){
+  if(!$('home').hidden)renderHome();
+  if(!$('review').hidden&&cur)$('rStato').textContent=stato(cur).t;
+}
+
+/* ================= schermate ================= */
+function view(v){
+  for(const s of['home','review','dview','editor','cam'])$(s).hidden=s!==v;
+  $('hd').hidden=v==='cam';
+  $('hdr').textContent=cur&&v!=='home'&&v!=='editor'?cur.targa:'Scatto perizia';
+  if(v==='cam')startCam();else stopCam();
+  if(v==='home')renderHome();
+  window.scrollTo(0,0);
+}
+
+/* ================= home e impostazioni ================= */
+function renderWho(){
+  const w=$('who');w.textContent='';
+  if(perito()){w.append('Perito: '+perito()+' · ');const b=document.createElement('button');b.className='link';b.textContent='cambia';b.onclick=openSettings;w.appendChild(b)}
+  $('settings').hidden=!!(perito()&&pin())&&$('settings').dataset.open!=='1';
+  if(!$('settings').hidden&&!$('sPerito').value)$('sPerito').value=perito();
+}
+function openSettings(){$('settings').dataset.open='1';$('sPerito').value=perito();$('sCodice').value=pin();$('sErr').textContent='';$('settings').hidden=false}
+$('sSave').addEventListener('click',async()=>{
+  const per=cleanName($('sPerito').value),code=$('sCodice').value.trim();
+  if(!per){$('sErr').textContent='Scrivi il tuo nome come nelle cartelle.';return}
+  if(!code){$('sErr').textContent='Scrivi il codice ufficio.';return}
+  if(navigator.onLine){
+    $('sSave').disabled=true;$('sErr').textContent='Controllo il codice…';
+    let ok=null;try{ok=(await call('verificaPin',{pin:code})).valido}catch(e){ok=null}
+    $('sSave').disabled=false;
+    if(ok===false){$('sErr').textContent='Codice ufficio errato.';return}
+  }
+  ls.set('perizia.perito',per);ls.set('perizia.codice',code);
+  $('settings').dataset.open='';$('sErr').textContent='';
+  if(lastErr==='pin')lastErr='';
+  renderWho();pathPrev();pump();
+});
+function pathPrev(){const p=perito(),t=cleanPlate($('targa').value)||'TARGA';$('pathPrev').textContent=p?'Le foto arrivano su Drive in: '+folderOf(p,t,today()).join(' › '):''}
+$('targa').addEventListener('input',pathPrev);
+function renderHome(){
+  renderWho();
+  const box=$('plist');box.textContent='';
+  const t0=today();
+  const show=order.map(pid=>P[pid]).filter(p=>p&&(p.date===t0||stato(p).c!=='ok')).reverse();
+  if(!show.length){const e=document.createElement('p');e.className='note';e.textContent='Nessuna pratica oggi.';box.appendChild(e);return}
+  for(const p of show){
+    const b=document.createElement('button');b.className='pr';
+    const l=document.createElement('span');const t=document.createElement('b');t.textContent=p.targa;
+    const s=document.createElement('small');s.textContent=`${p.date===t0?'oggi':p.date.split('-').reverse().join('/')} ore ${p.time} · ${p.prof}`;
+    l.append(t,s);const st=stato(p);const pl=document.createElement('span');pl.className='pill '+st.c;pl.textContent=st.t;
+    b.append(l,pl);b.addEventListener('click',()=>openPratica(p.pid));box.appendChild(b);
+  }
+}
+async function openPratica(pid){
+  const p=P[pid];if(!p)return;
+  if(cur&&cur.pid!==pid)for(const id of allIds(cur))if(cur.sent[id])dropMem(id);
+  cur=p;
+  for(const id of allIds(p))if(!p.sent[id]&&!mem[id]){const b=await get('b_'+id);if(b)mem[id]=b}
+  if(p.closed)showReview();else{dMode=false;view('cam')}
+}
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+if(!(matchMedia('(display-mode: standalone)').matches||navigator.standalone)){
+  $('instTxt').textContent=isIOS?'In Safari tocca Condividi (il quadrato con la freccia) e poi “Aggiungi alla schermata Home”.':'Nel menu di Chrome (i tre puntini) tocca “Installa app” o “Aggiungi a schermata Home”.';
+  $('install').hidden=false;
+}
+
+/* ================= elenchi ================= */
+const LS='perizia.profili';
+let profiles={Predefinito:DEF.slice()};
+try{const s=JSON.parse(ls.get(LS)||'null');if(s&&typeof s==='object'&&Object.keys(s).length)profiles=s}catch(e){}
+let lastProf=ls.get(LS+'.ultimo')||'Predefinito';
+const saveProfiles=()=>ls.set(LS,JSON.stringify(profiles));
+function fillProf(){const sel=$('prof');sel.textContent='';for(const n of Object.keys(profiles)){const o=document.createElement('option');o.value=n;o.textContent=`${n} (${profiles[n].length} foto)`;sel.appendChild(o)}sel.value=profiles[lastProf]?lastProf:Object.keys(profiles)[0]}
+$('prof').addEventListener('change',()=>{lastProf=$('prof').value;ls.set(LS+'.ultimo',lastProf)});
+let editing='';
+$('edit').addEventListener('click',()=>{editing=$('prof').value;$('pname').value=editing;$('elist').value=(profiles[editing]||[]).join('\n');$('pDel').disabled=Object.keys(profiles).length<2;view('editor')});
+$('pCancel').addEventListener('click',()=>view('home'));
+$('pSave').addEventListener('click',()=>{const name=$('pname').value.trim()||'Senza nome';const list=$('elist').value.split('\n').map(s=>s.trim()).filter(Boolean);if(!list.length){$('elist').focus();return}profiles[name]=list;lastProf=name;saveProfiles();ls.set(LS+'.ultimo',name);fillProf();view('home')});
+$('pDel').addEventListener('click',()=>{if(Object.keys(profiles).length<2)return;delete profiles[editing];saveProfiles();lastProf=Object.keys(profiles)[0];fillProf();view('home')});
+$('pReset').addEventListener('click',()=>{$('elist').value=DEF.join('\n')});
+
+/* ================= nuova pratica ================= */
+$('start').addEventListener('click',async()=>{
+  const t=cleanPlate($('targa').value);
+  if(!perito()||!pin()){$('err').textContent='Prima scrivi il tuo nome e il codice ufficio.';openSettings();return}
+  if(!t){$('err').textContent='Inserisci la targa per iniziare.';$('targa').focus();return}
+  $('err').textContent='';
+  if(cur&&!cur.closed){cur.closed=true;await saveP(cur)}
+  if(cur)for(const id of allIds(cur))if(cur.sent[id])dropMem(id);
+  const p={pid:uid(),perito:perito(),targa:t,prof:$('prof').value,list:(profiles[$('prof').value]||DEF).slice(),idx:0,skip:[],date:today(),time:nowHM(),ph:{},danni:[],dseq:0,sent:{},closed:false,riep:false};
+  P[p.pid]=p;order.push(p.pid);await saveP(p);await saveOrder();
+  cur=p;$('targa').value='';pathPrev();dMode=false;view('cam');
+});
+
+/* ================= sagome ================= */
+function pos(l){l=l.toLowerCase();
+  const side=/sinistr|\bsx\b/.test(l)?'l':/destr|\bdx\b/.test(l)?'r':'';
+  const fr=/anterior|\bant\b|frontal/.test(l)?'f':/posterior|\bpost\b|retro/.test(l)?'b':'';
+  if(/contachilom|odometr|cruscott|quadro|\bkm\b/.test(l))return{t:'dash'};
+  if(/telaio|\bvin\b/.test(l))return{t:'vin'};
+  if(/misuraz|battistrada|profondim/.test(l))return{t:'tread',fr:fr||'f',side:side||'l'};
+  if(/scorta|\bkit\b|bagagli|baule/.test(l))return{t:'trunk'};
+  if(/cerch|gomm|pneum|ruot/.test(l))return{t:'wheel',fr:fr||'f',side:side||'l'};
+  if(/intern|sedil|abitacol/.test(l))return{t:'seat',fr:fr||'f',side:side||'l'};
+  if(/tett/.test(l))return{t:'roof'};
+  if(/3\/4|tre quarti/.test(l))return{t:'cam',fr:fr||'f',side:side||'l'};
+  if(/lateral|fianc/.test(l))return{t:'cam',fr:'',side:side||'l'};
+  if(fr)return{t:'cam',fr,side:''};
+  return{t:'other'}}
+const TIP={cam:'Allinea l\u2019auto alla sagoma tratteggiata.',wheel:'Cerchio intero dentro il cerchio: si deve leggere la spalla della gomma.',tread:'Profondimetro nel battistrada: il numero deve leggersi bene.',seat:'Portiera aperta: sedile e pannello porta dentro la cornice.',dash:'Quadro acceso: km e spie leggibili.',vin:'Numero di telaio da vicino, ben a fuoco.',trunk:'Bagagliaio aperto, vano completo nella cornice.',roof:'Alza il telefono sopra la testa e inquadra il tetto.',other:'Dettaglio dentro la cornice, ben a fuoco.'};
+const SIDE='M30 205 L32 172 Q38 152 78 146 L138 140 Q168 104 212 98 L282 98 Q312 102 338 136 L362 146 Q372 158 370 205 Z M100 175 a30 30 0 1 0 0.1 0 M300 175 a30 30 0 1 0 0.1 0 M150 140 L340 140';
+const FRONT='M60 230 L62 170 Q66 146 104 136 L136 84 Q200 72 264 84 L296 136 Q334 146 338 170 L340 230 Z M146 94 Q200 84 254 94 L276 132 L124 132 Z M72 230 v26 h46 v-26 M282 230 v26 h46 v-26 M80 166 h52 M268 166 h52';
+const TQ='M24 212 L26 166 Q30 146 64 136 L104 132 Q140 96 196 92 L272 96 Q306 102 334 132 L372 146 Q382 160 380 206 Z M26 166 L108 166 L112 212 M88 182 a30 30 0 1 0 0.1 0 M320 182 a22 24 0 1 0 0.1 0 M112 132 L330 132';
+const WHEEL='M200 40 a110 110 0 1 0 0.1 0 M200 95 a55 55 0 1 0 0.1 0';
+const TREAD='M90 70 H310 V230 H90 Z M130 70 V230 M175 70 V230 M225 70 V230 M270 70 V230 M200 40 V110';
+const ROOF='M110 30 Q200 14 290 30 L300 270 Q200 286 100 270 Z M118 80 h164 M118 220 h164';
+const FRAME='M60 80 V40 H110 M290 40 H340 V80 M340 220 V260 H290 M110 260 H60 V220';
+function overlay(p){
+  let d=FRAME,mir=false;
+  if(p.t==='cam'){
+    if(p.fr&&p.side){d=TQ;mir=(p.fr==='f'&&p.side==='r')||(p.fr==='b'&&p.side==='l')}
+    else if(p.side){d=SIDE;mir=p.side==='r'}
+    else d=FRONT;
+  }else if(p.t==='wheel')d=WHEEL;else if(p.t==='tread')d=TREAD;else if(p.t==='roof')d=ROOF;
+  const g=mir?' transform="translate(400 0) scale(-1 1)"':'';
+  return `<g${g}><path class="s1" d="${d}"/><path class="s2" d="${d}"/></g>`}
+function mini(p){
+  const sel=c=>c?' style="fill:#ff5a36;stroke:#ff5a36"':'';
+  let cam='';
+  if(p.t==='cam'){let x=120,y=150;
+    if(p.fr&&p.side){x=p.side==='l'?42:198;y=p.fr==='f'?30:270}else if(p.side){x=p.side==='l'?30:210}else y=p.fr==='f'?16:284;
+    cam=`<circle cx="${x}" cy="${y}" r="16" fill="#ff5a36"/>`}
+  const W=(f,s)=>(p.t==='wheel'||p.t==='tread')&&p.fr===f&&p.side===s,S=(f,s)=>p.t==='seat'&&p.fr===f&&p.side===s;
+  return `<svg viewBox="0 0 240 300"><g fill="#fff" stroke="#0b0b0b" stroke-width="3">
+  <rect x="68" y="78" width="14" height="30" rx="4"${sel(W('f','l'))}/><rect x="158" y="78" width="14" height="30" rx="4"${sel(W('f','r'))}/>
+  <rect x="68" y="192" width="14" height="30" rx="4"${sel(W('b','l'))}/><rect x="158" y="192" width="14" height="30" rx="4"${sel(W('b','r'))}/>
+  <rect x="78" y="44" width="84" height="212" rx="30"/>
+  <rect x="90" y="118" width="60" height="84" rx="8"${sel(p.t==='roof')}/>
+  <rect x="92" y="122" width="56" height="10" rx="3"${sel(p.t==='dash'||p.t==='vin')}/>
+  <rect x="96" y="138" width="20" height="24" rx="5"${sel(S('f','l'))}/><rect x="124" y="138" width="20" height="24" rx="5"${sel(S('f','r'))}/>
+  <rect x="96" y="170" width="20" height="24" rx="5"${sel(S('b','l'))}/><rect x="124" y="170" width="20" height="24" rx="5"${sel(S('b','r'))}/>
+  <rect x="94" y="222" width="52" height="22" rx="6"${sel(p.t==='trunk')}/>
+  <path d="M108 60 L120 48 L132 60" fill="none"/></g>${cam}</svg>`}
+
+/* ================= fotocamera ================= */
+let stream=null,track=null,torchOn=false,busy=false,dMode=false,curD=-1,dRet='cam',wake=null;
+const video=$('video'),cv=document.createElement('canvas'),sc=document.createElement('canvas');sc.width=48;sc.height=36;
+async function startCam(){
+  showShot();
+  try{wake=navigator.wakeLock?await navigator.wakeLock.request('screen'):null}catch(e){wake=null}
+  if(stream)return;
+  $('camErr').hidden=true;$('frame').hidden=false;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){camFail('Questo telefono non permette di aprire la fotocamera dentro l\u2019app.');return}
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:2560},height:{ideal:1920}}})}
+  catch(e){
+    try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'environment'}})}
+    catch(e2){camFail(e2&&e2.name==='NotAllowedError'?(isIOS?'Permesso fotocamera negato. Su iPhone: Impostazioni › Safari › Fotocamera › Consenti, poi riapri l\u2019app.':'Permesso fotocamera negato: consentilo nelle impostazioni del browser per questo sito.'):'Non riesco ad aprire la fotocamera.');return}
+  }
+  if($('cam').hidden){stopCam();return}
+  video.srcObject=stream;track=stream.getVideoTracks()[0];
+  try{await video.play()}catch(e){}
+  let caps={};try{caps=track.getCapabilities?track.getCapabilities():{}}catch(e){}
+  $('torch').hidden=!caps.torch;torchOn=false;$('torch').classList.remove('on');
+  fit();
+}
+function camFail(msg){$('camErrTxt').textContent=msg;$('camErr').hidden=false;$('frame').hidden=true}
+function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;track=null}video.srcObject=null;try{wake&&wake.release()}catch(e){}wake=null}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCam();else{if(!$('cam').hidden)startCam();pump()}});
+function fit(){
+  const vf=$('vf'),W=vf.clientWidth,H=vf.clientHeight,vw=video.videoWidth||4,vh=video.videoHeight||3;
+  const s=Math.min(W/vw,H/vh),w=vw*s,h=vh*s,ov=$('ov');
+  ov.style.left=((W-w)/2)+'px';ov.style.top=((H-h)/2)+'px';ov.style.width=w+'px';ov.style.height=h+'px';
+  rotHint();
+}
+video.addEventListener('loadedmetadata',fit);video.addEventListener('resize',fit);
+addEventListener('resize',()=>setTimeout(fit,150));
+function rotHint(){if(!cur||dMode){$('rot').hidden=true;return}const p=pos(cur.list[cur.idx]);$('rot').hidden=!((p.t==='cam')&&innerHeight>innerWidth)}
+$('torch').addEventListener('click',async()=>{if(!track)return;torchOn=!torchOn;try{await track.applyConstraints({advanced:[{torch:torchOn}]})}catch(e){torchOn=false}$('torch').classList.toggle('on',torchOn)});
+let toastT=0;
+function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},3200)}
+async function grab(max,q){
+  const vw=video.videoWidth,vh=video.videoHeight,s=Math.min(1,max/Math.max(vw,vh));
+  cv.width=Math.round(vw*s);cv.height=Math.round(vh*s);
+  cv.getContext('2d').drawImage(video,0,0,cv.width,cv.height);
+  const x=sc.getContext('2d');x.drawImage(video,0,0,sc.width,sc.height);
+  const d=x.getImageData(0,0,sc.width,sc.height).data;let sum=0;for(let i=0;i<d.length;i+=4)sum+=d[i]*.299+d[i+1]*.587+d[i+2]*.114;
+  const dark=sum/(d.length/4)<28;
+  const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',q));
+  return{b,dark};
+}
+const done=()=>cur.list.filter((_,i)=>cur.ph[i]).length;
+const nDanni=()=>cur.danni.filter(d=>d.ids.length).length;
+function nextMissing(p,from){
+  for(let j=from+1;j<p.list.length;j++)if(!p.ph[j]&&!p.skip.includes(j))return j;
+  for(let j=0;j<=from&&j<p.list.length;j++)if(!p.ph[j]&&!p.skip.includes(j))return j;
+  return -1;
+}
+function showShot(){
+  if(!cur)return;
+  $('cam').classList.toggle('dmode',dMode);
+  if(dMode){
+    const d=cur.danni[curD];
+    $('cLbl').textContent='DANNO '+d.n;
+    $('cStep').textContent=`${cur.targa} · ${d.ids.length} foto · da lontano e da vicino, poi FINE`;
+    $('ov').innerHTML=`<g><path class="s1" d="${FRAME}"/><path class="s2" d="${FRAME}"/></g>`;$('mini').hidden=true;$('tip').textContent='';$('badge').hidden=true;
+    $('cDanno').textContent='FINE';$('cPrev').hidden=true;$('cSkip').hidden=true;
+    const last=d.ids[d.ids.length-1];thumbOf(last);
+  }else{
+    const i=cur.idx,l=cur.list[i],p=pos(l);
+    $('cLbl').textContent=l;
+    const nd=nDanni();
+    $('cStep').textContent=`${cur.targa} · foto ${i+1} di ${cur.list.length} · ${done()} fatte`+(nd?` · ${nd} ${nd===1?'danno':'danni'}`:'');
+    $('ov').innerHTML=overlay(p);$('mini').hidden=false;$('mini').innerHTML=mini(p);$('tip').textContent=TIP[p.t];
+    $('badge').hidden=!cur.ph[i];
+    $('cDanno').textContent='DANNO';$('cPrev').hidden=false;$('cSkip').hidden=false;
+    $('cPrev').disabled=i===0;$('cSkip').textContent=cur.ph[i]?'Avanti':'Salta';
+    thumbOf(cur.ph[i]||cur.ph[i-1]);
+  }
+  rotHint();setNet();
+}
+function thumbOf(id){const th=$('thumb');if(id&&mem[id]){th.src=urlOf(id);th.style.visibility='visible'}else th.style.visibility='hidden'}
+function flash(){const f=$('flash');f.style.transition='none';f.style.opacity='.8';requestAnimationFrame(()=>{f.style.transition='opacity .25s';f.style.opacity='0'});try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}}
+async function addStd(b){
+  const p=cur,i=p.idx,old=p.ph[i],id=uid();mem[id]=b;
+  if(old){if(!p.sent[old])await del('b_'+old);dropMem(old)}
+  p.ph[i]=id;p.skip=p.skip.filter(x=>x!==i);p.riep=false;
+  const nx=nextMissing(p,i);if(nx>=0)p.idx=nx;
+  await put('b_'+id,b);await saveP(p);pump();
+  if(nx<0)showReview();else showShot();
+}
+async function addDanno(b){const p=cur,d=p.danni[curD],id=uid();mem[id]=b;d.ids.push(id);p.riep=false;await put('b_'+id,b);await saveP(p);pump();showShot()}
+async function shootBlob(b,dark){
+  if(dMode){await addDanno(b);if(dark)toast('Foto molto buia: accendi la luce o rifalla')}
+  else{const was=cur.idx;await addStd(b);if(dark)toast(`Foto ${was+1} molto buia: tocca Indietro per rifarla`)}
+}
+$('shut').addEventListener('click',async()=>{
+  if(busy||!cur||!video.videoWidth)return;busy=true;$('shut').disabled=true;flash();
+  try{const{b,dark}=await grab(dMode?2560:2048,dMode?0.85:0.82);if(b)await shootBlob(b,dark)}finally{busy=false;$('shut').disabled=false}
+});
+$('fileCam').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f||!cur)return;
+  const b=await shrink(f,dMode?2560:2048,dMode?0.85:0.82);await shootBlob(b,false);
+});
+async function shrink(file,max,q){
+  let url='';
+  try{url=URL.createObjectURL(file);const img=new Image();img.src=url;await img.decode();
+    const w=img.naturalWidth,h=img.naturalHeight,s=Math.min(1,max/Math.max(w,h));
+    cv.width=Math.round(w*s);cv.height=Math.round(h*s);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+    const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',q));return b&&b.size<file.size?b:file;
+  }catch(e){return file}finally{if(url)URL.revokeObjectURL(url)}
+}
+$('cPrev').addEventListener('click',()=>{if(cur.idx>0){cur.idx--;saveP(cur);showShot()}});
+$('cSkip').addEventListener('click',()=>{const i=cur.idx;if(!cur.ph[i]&&!cur.skip.includes(i))cur.skip.push(i);const nx=nextMissing(cur,i);if(nx<0){saveP(cur);showReview();return}cur.idx=nx;saveP(cur);showShot()});
+$('cDanno').addEventListener('click',async()=>{
+  if(!dMode){cur.danni.push({n:++cur.dseq,desc:'',ids:[]});curD=cur.danni.length-1;dMode=true;dRet='cam';await saveP(cur);showShot();return}
+  await endDanno();
+});
+async function endDanno(){
+  const d=cur.danni[curD];
+  if(d&&!d.ids.length){cur.danni.splice(curD,1);if(d.n===cur.dseq)cur.dseq--}
+  dMode=false;await saveP(cur);
+  if(dRet==='review')showReview();else showShot();
+}
+$('cDone').addEventListener('click',async()=>{if(dMode){dRet='review';await endDanno();return}showReview()});
+
+/* ================= riepilogo, danni, chiusura ================= */
+let closeArm=0;
+function fillThumb(box,id){box.textContent='';box.classList.remove('ok');if(mem[id]){const im=document.createElement('img');im.alt='';im.src=urlOf(id);box.appendChild(im)}else if(cur.sent[id]){box.textContent='✓ Inviata';box.classList.add('ok')}}
+function showReview(){
+  const g=$('grid');g.textContent='';
+  const miss=cur.list.filter((_,i)=>!cur.ph[i]&&!cur.skip.includes(i)).length,nd=nDanni();
+  $('sum').textContent=`${cur.targa} · ${done()} di ${cur.list.length} foto`+(miss?` · ${miss} mancanti (in arancione)`:'')+` · ${nd} ${nd===1?'danno':'danni'}`;
+  $('rStato').textContent=stato(cur).t;
+  cur.list.forEach((l,i)=>{
+    const b=document.createElement('button');const id=cur.ph[i];if(!id)b.className='miss';
+    const box=document.createElement('span');box.className='im';
+    if(id)fillThumb(box,id);else box.textContent=cur.skip.includes(i)?'Saltata':'Mancante';
+    const c=document.createElement('span');c.className='cap';c.textContent=(i+1)+'. '+l;
+    b.append(box,c);b.addEventListener('click',()=>{cur.idx=i;dMode=false;saveP(cur);view('cam')});g.appendChild(b)});
+  const box=$('dList');box.textContent='';
+  cur.danni.forEach((d,i)=>{
+    const b=document.createElement('button');b.className='dRow';
+    const t=document.createElement('b');t.textContent='Danno '+d.n;
+    const s=document.createElement('span');s.className='dMeta';s.textContent=(d.ids.length===1?'1 foto':d.ids.length+' foto')+(d.desc?' · '+d.desc:'');
+    const th=document.createElement('span');th.className='th';
+    d.ids.slice(0,8).forEach(id=>{if(mem[id]){const im=document.createElement('img');im.alt='';im.src=urlOf(id);th.appendChild(im)}else{const o=document.createElement('span');o.className='ok';o.textContent='✓';th.appendChild(o)}});
+    b.append(t,s,th);b.addEventListener('click',()=>openDview(i));box.appendChild(b)});
+  if(!cur.danni.length){const p=document.createElement('p');p.className='note';p.textContent='Nessun danno segnalato.';box.appendChild(p)}
+  closeArm=0;$('closeBtn').textContent=cur.closed?'Pratica chiusa ✓ (torna alle pratiche)':'Chiudi pratica';$('closeMsg').textContent='';
+  view('review');
+}
+let dvArm=0;
+function openDview(i){
+  curD=i;const d=cur.danni[i];
+  $('dvTitle').textContent='Danno '+d.n;$('dvCount').textContent=d.ids.length===1?'1 foto':d.ids.length+' foto';
+  const g=$('dvGrid');g.textContent='';
+  for(const id of d.ids){if(mem[id]){const im=document.createElement('img');im.alt='';im.src=urlOf(id);g.appendChild(im)}else{const s=document.createElement('span');s.className='ok';s.textContent='✓ Inviata';g.appendChild(s)}}
+  $('dvDesc').value=d.desc||'';
+  const sent=d.ids.some(id=>cur.sent[id]);dvArm=0;$('dvDel').disabled=sent;$('dvDel').textContent=sent?'Già inviato in ufficio: non si elimina':'Elimina questo danno';
+  view('dview');
+}
+$('dvDesc').addEventListener('input',()=>{const d=cur&&cur.danni[curD];if(d){d.desc=$('dvDesc').value;cur.riep=false;saveP(cur)}});
+$('dvOk').addEventListener('click',showReview);
+$('dvAdd').addEventListener('click',()=>{dMode=true;dRet='review';view('cam')});
+$('dvDel').addEventListener('click',async()=>{
+  if(!dvArm){dvArm=1;$('dvDel').textContent='Tocca di nuovo per eliminare';setTimeout(()=>{if(dvArm){dvArm=0;$('dvDel').textContent='Elimina questo danno'}},3000);return}
+  const d=cur.danni[curD];for(const id of d.ids){await del('b_'+id);dropMem(id)}
+  cur.danni.splice(curD,1);cur.riep=false;await saveP(cur);showReview();
+});
+$('addDanno').addEventListener('click',async()=>{cur.danni.push({n:++cur.dseq,desc:'',ids:[]});curD=cur.danni.length-1;dMode=true;dRet='review';await saveP(cur);view('cam')});
+$('toCam').addEventListener('click',()=>{dMode=false;const nx=cur.ph[cur.idx]?nextMissing(cur,cur.idx):cur.idx;if(nx>=0)cur.idx=nx;view('cam')});
+$('closeBtn').addEventListener('click',async()=>{
+  if(!cur)return;
+  if(!cur.closed){
+    const miss=cur.list.filter((_,i)=>!cur.ph[i]&&!cur.skip.includes(i)).length;
+    if(miss&&!closeArm){closeArm=1;$('closeBtn').textContent=`Mancano ${miss} foto: tocca di nuovo per chiudere`;return}
+    cur.closed=true;await saveP(cur);
+  }
+  for(const id of allIds(cur))if(cur.sent[id])dropMem(id);
+  cur=null;view('home');pump();
+});
+$('homeBtn').addEventListener('click',()=>view('home'));
+
+/* ================= avvio ================= */
+fillProf();renderWho();pathPrev();setNet();
+(async()=>{
+  order=(await get('order'))||[];
+  for(const pid of order){const p=await get('m_'+pid);if(p)P[pid]=p}
+  const lim=Date.now()-3*864e5,keep=[];
+  for(const pid of order){const p=P[pid];if(!p)continue;
+    const fatto=p.closed&&p.riep&&allIds(p).every(id=>p.sent[id]);
+    if(fatto&&new Date(p.date+'T12:00:00').getTime()<lim){await del('m_'+pid);delete P[pid]}else keep.push(pid)}
+  if(keep.length!==order.length){order=keep;await saveOrder()}
+  renderHome();setNet();pump();
+})();
+}
+</script>
+</body>
+</html>
